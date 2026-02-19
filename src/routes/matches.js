@@ -16,7 +16,7 @@ matchRouter.get("/", async (req, res) => {
   const parsed = listMatchesQuerySchema.safeParse(req.query);
 
   if (!parsed.success) {
-    return res.status(404).json({
+    return res.status(400).json({
       error: "No such matches",
       details: JSON.stringify(parsed.error),
     });
@@ -41,16 +41,16 @@ matchRouter.get("/", async (req, res) => {
 matchRouter.post("/", async (req, res) => {
   const parsed = createMatchSchema.safeParse(req.body);
 
-  const {
-    data: { startTime, endTime, homeScore, awayScore },
-  } = parsed;
-
   if (!parsed.success) {
-    res.status(404).json({
+    return res.status(400).json({
       error: "Invalid Payload",
       details: JSON.stringify(parsed.error),
     });
   }
+
+  const {
+    data: { startTime, endTime, homeScore, awayScore },
+  } = parsed;
 
   try {
     const [event] = await db
